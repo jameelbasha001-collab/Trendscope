@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a reproducible issue in TrendScope.
+title: "[Bug]: "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - India feed
+        - CSV import or export
+        - Saved topics
+        - Mobile layout or accessibility
+        - Developer toolkit
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use fictional or public test data only. Do not include private files or credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser or Node.js version

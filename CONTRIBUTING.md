@@ -4,9 +4,9 @@ Please open an issue to describe the problem or feature before undertaking a lar
 
 ## Local verification
 
-- Run `node --test tests/core.test.mjs`.
+- Run `npm test`.
 - Run `python3 -m http.server 8000` and open the dashboard at localhost:8000.
-- Check live feed success/failure, example filters, keyboard navigation, saved topics after reload, and CSV export.
+- Check live feed success/failure, example filters, local CSV import with malformed and duplicate rows, keyboard navigation, saved topics after reload, and CSV export.
 - Test a narrow mobile viewport as well as a desktop one.
 - Add a test for new pure logic; avoid new dependencies unless necessary.
 

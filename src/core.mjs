@@ -42,7 +42,7 @@ export function parseFeed(data) {
   return {items,fetchedAt:new Date(stamp).toISOString()};
 }
 
-export const itemKey = item => item.topic.trim().toLocaleLowerCase('en-IN') + '|' + item.platform;
+export const itemKey = item => item.topic.trim().toLocaleLowerCase('en-IN') + '|' + item.platform + (item.mode==='imported'?'|'+item.source:'');
 export function filterItems(items, {query='',category='All',platform='All'}={}) {
   const terms = query.trim().toLocaleLowerCase('en-IN').split(/\s+/).filter(Boolean);
   return items.filter(i => (category==='All'||i.category===category) && (platform==='All'||i.platform===platform) && terms.every(t => [i.topic,i.category,i.platform,i.idea].join(' ').toLocaleLowerCase('en-IN').includes(t)));
@@ -61,13 +61,13 @@ export function safeCsvCell(value) {
   return '"' + t.replaceAll('"','""') + '"';
 }
 export function toCsv(items) {
-  const headers = ['Topic','Platform','Category','Source type','Approximate traffic','Published UTC','Research idea'];
-  return [headers, ...items.map(i=>[i.topic,i.platform,i.category,i.mode,i.traffic,i.publishedAt,i.idea])].map(row=>row.map(safeCsvCell).join(',')).join('\r\n') + '\r\n';
+  const headers = ['Topic','Platform','Category','Source type','Source','Approximate traffic','Published UTC','Research idea'];
+  return [headers, ...items.map(i=>[i.topic,i.platform,i.category,i.mode,i.source,i.traffic,i.publishedAt,i.idea])].map(row=>row.map(safeCsvCell).join(',')).join('\r\n') + '\r\n';
 }
 export function readWatchlist(storage) {
   try {
     const parsed = JSON.parse(storage.getItem('trendscope.watchlist.v1') || '[]');
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(x=>x && typeof x.topic==='string' && typeof x.platform==='string' && CATEGORIES.includes(x.category) && typeof x.idea==='string' && ['live','example'].includes(x.mode)).slice(0,500);
+    return parsed.filter(x=>x && typeof x.topic==='string' && typeof x.platform==='string' && CATEGORIES.includes(x.category) && typeof x.idea==='string' && ['live','example','imported'].includes(x.mode) && typeof x.source==='string').slice(0,500);
   } catch { return []; }
 }

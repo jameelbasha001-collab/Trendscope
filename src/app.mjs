@@ -1,7 +1,9 @@
 import {CATEGORIES,FEED_URL,EXAMPLES,parseFeed,filterItems,itemKey,readWatchlist,researchLinks,toCsv} from './core.mjs';
+import {CSV_LIMIT,importTopicCsv} from './import.mjs';
 const $ = id => document.getElementById(id);
 const storage = (()=>{try{return window.localStorage}catch{return null}})();
 let saved = storage ? readWatchlist(storage) : [];
+let imported=[];
 let view='live',state='loading',feed=null,lastError='',requestId=0,storageWarning=!storage;
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 for(const category of CATEGORIES){const o=make('option','',category);o.value=category;$('category').append(o);}
@@ -17,7 +19,7 @@ function saveItem(item){
 function buildCard(item){
   const card=make('article','card');
   const top=make('div','card-top');
-  const tag=make('span','tag'+(item.mode==='example'?' example':''),item.mode==='example'?'Example · '+item.platform:'India · '+item.platform);
+  const tag=make('span','tag'+(item.mode==='example'?' example':''),item.mode==='example'?'Example · '+item.platform:item.mode==='imported'?'Imported CSV':'India · '+item.platform);
   const isSaved=saved.some(i=>itemKey(i)===itemKey(item));
   const button=make('button','save',isSaved?'Saved ✓':'Save topic');
   button.type='button';button.dataset.topicKey=itemKey(item);button.setAttribute('aria-pressed',String(isSaved));
@@ -26,7 +28,7 @@ function buildCard(item){
   top.append(tag,button);
   const heading=make('h3','',item.topic);
   const cat=make('div','category',item.category);
-  const meta=make('p','meta',item.mode==='example'?'Illustrative idea · not a measured trend': 'Approx. traffic: '+(item.traffic||'Not supplied')+' · '+(item.publishedAt?new Date(item.publishedAt).toLocaleString():'Publication time unavailable'));
+  const meta=make('p','meta',item.mode==='example'?'Illustrative idea · not a measured trend':item.mode==='imported'?'Source: '+item.source+' · No measured traffic inferred':'Approx. traffic: '+(item.traffic||'Not supplied')+' · '+(item.publishedAt?new Date(item.publishedAt).toLocaleString():'Publication time unavailable'));
   const idea=make('div','idea');idea.append(make('strong','','Research suggestion'),make('span','',item.idea));
   const links=make('div','links');
   const urls=researchLinks(item.topic,$('region').value);
@@ -35,11 +37,12 @@ function buildCard(item){
   return card;
 }
 function render(){
-  for(const v of ['live','examples','saved']) $(v).setAttribute('aria-pressed',String(v===view));
+  for(const v of ['live','examples','imported','saved']) $(v).setAttribute('aria-pressed',String(v===view));
   $('saved-count').textContent=String(saved.length);
   const badge=$('mode-label'),status=$('status');
   status.dataset.error=String(view==='live'&&state==='error');
   $('refresh').hidden=view!=='live';
+  $('import-panel').hidden=view!=='imported';
   $('refresh').disabled=state==='loading';
   $('export').disabled=saved.length===0;
   let items=[];
@@ -56,6 +59,9 @@ function render(){
   }else if(view==='examples'){
     items=EXAMPLES;badge.dataset.mode='example';badge.textContent='ILLUSTRATIVE EXAMPLES';$('section-title').textContent='Research examples';
     status.textContent='These are example ideas only. They are not current rankings, measured demand or earning projections.';
+  }else if(view==='imported'){
+    items=imported;badge.dataset.mode='imported';badge.textContent='USER-PROVIDED DATA';$('section-title').textContent='Imported topics';
+    status.textContent='Imported topics stay in this tab until saved. The source label is user-provided; these are not verified live rankings.';
   }else{
     items=saved;badge.dataset.mode='saved';badge.textContent='LOCAL WATCHLIST';$('section-title').textContent='Your saved topics';
     status.textContent='Saved topics keep their source labels. They are stored in this browser, not synchronized to other devices.';
@@ -65,7 +71,7 @@ function render(){
   $('count').textContent=list.length+' of '+items.length+' topics';
   $('cards').replaceChildren(...list.map(buildCard));
   if(!list.length){
-    const message=view==='live'&&state==='loading'?'Loading…':view==='live'&&state==='error'?'No live data available.':view==='saved'&&!items.length?'Save topics from the other views to build your watchlist.':'No matching topics. Try changing the filters.';
+    const message=view==='live'&&state==='loading'?'Loading…':view==='live'&&state==='error'?'No live data available.':view==='imported'&&!items.length?'Choose a CSV file to import topics.':view==='saved'&&!items.length?'Save topics from the other views to build your watchlist.':'No matching topics. Try changing the filters.';
     $('cards').append(make('p','empty',message));
   }
 }
@@ -85,8 +91,19 @@ async function load(){
   render();
 }
 for(const id of ['search','category','platform','region'])$(id).addEventListener('input',render);
-for(const v of ['live','examples','saved'])$(v).addEventListener('click',()=>{
+for(const v of ['live','examples','imported','saved'])$(v).addEventListener('click',()=>{
   view=v;$('search').value='';$('category').value='All';$('platform').value='All';render();
+});
+$('import-run').addEventListener('click',async()=>{
+  const f=$('import-file').files?.[0], result=$('import-result');
+  if(!f){result.textContent='Choose a CSV file first.';return;}
+  if(f.size>CSV_LIMIT){result.textContent='File exceeds the 1 MB limit.';return;}
+  try{
+    const parsed=importTopicCsv(await f.text(),{source:$('import-source').value});
+    imported=parsed.items;const c=parsed.counts;
+    result.textContent='Imported '+c.imported+' topics. '+c.duplicates+' duplicate, '+c.blank+' blank, '+c.invalid+' invalid, '+c.truncated+' over the topic limit.';
+    $('search').value='';$('category').value='All';$('platform').value='All';render();
+  }catch(error){result.textContent=error.message;}
 });
 $('refresh').addEventListener('click',load);
 $('export').addEventListener('click',()=>{

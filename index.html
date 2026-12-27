@@ -25,12 +25,21 @@
   <nav class="mode-tabs" aria-label="Dashboard views">
     <button type="button" id="live" aria-pressed="true">India live feed</button>
     <button type="button" id="examples" aria-pressed="false">Example ideas</button>
+    <button type="button" id="imported" aria-pressed="false">Import CSV</button>
     <button type="button" id="saved" aria-pressed="false">Saved topics <span id="saved-count">0</span></button>
   </nav>
+  <section id="import-panel" class="import-panel" aria-label="Import local CSV" hidden>
+    <h2>Import topics privately</h2>
+    <p>Use a CSV with a Topic, Query, or Trends column. Files are processed in your browser, not uploaded. No metrics are inferred. <a href="./examples/topics.csv" download>Download an illustrative sample CSV</a>.</p>
+    <label>Source label<input id="import-source" maxlength="200" value="User-provided CSV" placeholder="e.g. Google Trends export, India, 28 Dec"></label>
+    <label>CSV file<input id="import-file" type="file" accept=".csv,text/csv"></label>
+    <button id="import-run" type="button">Import topics</button>
+    <p id="import-result" role="status" aria-live="polite"></p>
+  </section>
   <section class="controls" aria-label="Filter topics">
     <label>Search topics<input id="search" type="search" placeholder="e.g. video editing"></label>
     <label>Category<select id="category"><option value="All">All categories</option></select></label>
-    <label>Platform<select id="platform"><option value="All">All platforms</option><option>Google Search</option><option>YouTube</option><option>Instagram</option><option>Pinterest</option></select></label>
+    <label>Platform<select id="platform"><option value="All">All platforms</option><option>Google Search</option><option>YouTube</option><option>Instagram</option><option>Pinterest</option><option>Imported</option></select></label>
     <label>Research link region<select id="region"><option value="IN">India</option><option value="IN-TN">Tamil Nadu</option><option value="">Worldwide</option></select></label>
   </section>
   <p class="hint">The region only changes the Google Trends research links. The live feed itself is India-wide; historical, state-level and worldwide rankings aren't supplied.</p>
@@ -44,7 +53,7 @@
   <noscript><p class="status">TrendScope needs JavaScript to display and filter topics. <a href="https://trends.google.com/trending?geo=IN">Open Google Trends directly.</a></p></noscript>
   <section class="about">
     <h2>About the data</h2>
-    <p>The live view uses the project's India Google Trends RSS feed. Approximate traffic is the source's reported figure, not total search volume. Research ideas are suggestions, not measured demand, financial advice or income estimates. Example ideas are marked separately. Your saved topics are stored only on this browser; export a CSV to keep a copy.</p>
+    <p>The live view uses the project's India Google Trends RSS feed. Approximate traffic is the source's reported figure, not total search volume. Research ideas are suggestions, not measured demand, financial advice or income estimates. Example ideas are marked separately. Imported files are processed locally and labeled as user-provided. Your saved topics are stored only on this browser; export a CSV to keep a copy.</p>
   </section>
 </main>
 <footer>TrendScope · Independent research tool · No earnings guarantees.</footer>

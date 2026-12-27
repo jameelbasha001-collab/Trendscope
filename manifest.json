@@ -1,9 +1,12 @@
 {
-  "name": "TrendScope",
+  "name": "TrendScope — Research radar",
   "short_name": "TrendScope",
-  "start_url": ".",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0b1220",
   "theme_color": "#101827",
-  "description": "Discover search trends and monetization opportunities."
+  "description": "Explore recent India trends and save research topics.",
+  "icons": [{"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
 }

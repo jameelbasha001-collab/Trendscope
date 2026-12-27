@@ -1,0 +1,8 @@
+{
+  "name": "trendscope",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": { "test": "node --test tests/core.test.mjs", "start": "python3 -m http.server 8000" },
+  "engines": { "node": ">=20" }
+}
